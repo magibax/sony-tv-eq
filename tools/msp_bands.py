@@ -9,7 +9,7 @@ Then, for the TV:
   * the curve is sampled at the MSP band centres (log-frequency interpolation)
   * all bands are shifted down so the largest is MAX_BAND dB, which leaves
     headroom inside the sound chip; turn the TV volume up to make it back
-  * rounded to whole dB and clamped to the chip's -12..+12 dB
+  * rounded to the chip's 1/8 dB step and clamped to -12..+12 dB
 
 Prints the line to paste into sony_tv_eq.ino. Standard library only.
 """
@@ -40,15 +40,16 @@ def main():
     avg = [(l + r) / 2 for l, r in zip(LEFT, RIGHT)]
     raw = [min(threshold_at(f, avg) / 2 - OFFSET, SPEAKER_CAP) for _, f in BANDS]
     shift = MAX_BAND - max(raw)
-    final = [max(-12, min(12, round(g + shift))) for g in raw]
+    # The chip takes 1/8 dB steps (one register LSB).
+    final = [max(-12.0, min(12.0, round((g + shift) * 8) / 8)) for g in raw]
 
-    print("%-9s %8s %8s %6s %6s" % ("band", "thresh", "boost", "set", "byte"))
+    print("%-9s %8s %8s %7s %6s" % ("band", "thresh", "boost", "set", "byte"))
     for (name, f), g, s in zip(BANDS, raw, final):
-        print("%-9s %7.1f  %+7.2f  %+5d   %02X" %
-              (name, threshold_at(f, avg), g, s, (s * 8) & 0xFF))
+        print("%-9s %7.1f  %+7.2f  %+7.3f   %02X" %
+              (name, threshold_at(f, avg), g, s, int(round(s * 8)) & 0xFF))
     print("\nshift applied: %+.2f dB" % shift)
-    print("\nconst int8_t EQ_DB[5]   = { %s };" %
-          ", ".join("%4d" % s for s in final))
+    print("\nconst float EQ_DB[5]   = { %s };" %
+          ", ".join("%g" % s for s in final))
 
 if __name__ == "__main__":
     main()

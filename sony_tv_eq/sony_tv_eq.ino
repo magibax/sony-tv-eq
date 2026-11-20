@@ -7,42 +7,63 @@
           I2C bus idles at 5 V, the 3.3 V board if it idles at 3.3 V.
           MEASURE FIRST — see README.md.
   Wires:  SDA -> A4, SCL -> A5, GND -> GND, power -> RAW (or 5V).
+          Optional: TV's remote-control line (SIRCS) -> 10 k resistor -> D2.
 
   What it does
     1. Waits until the sound processor answers on the bus (TV switched on),
        then waits STARTUP_DELAY_MS more so the TV finishes its own setup.
     2. Every CHECK_INTERVAL_MS it reads back the tone registers. If the TV has
-       put bass/treble back (channel change, menu, power cycle), it writes
+       put bass/treble back (channel change, menu, leaving standby), it writes
        bass = 0, treble = 0, the five band gains, then tone mode = equaliser.
     3. It only starts a transfer after the bus has been quiet for
        BUS_IDLE_US, and the ATmega's I2C hardware backs off if the TV's
        processor starts at the same instant (multi-master arbitration).
 
+  Switching it on and off (the choice is remembered through power cuts)
+    * Hold the remote button set in IR_TOGGLE_CODE for IR_HOLD_MS.
+      With IR_TOGGLE_BITS = 0 (the default) the remote is not used; in
+      listen-only mode every remote code is printed so you can pick one.
+    * Or press a push-button between D4 and GND.
+    The TV beeps once when the equaliser goes on, twice when it goes off.
+
   Pins
-    D2 to GND  = bypass: equaliser off, TV's normal bass/treble mode
-    D3 to GND  = listen only: never writes, just prints what it reads
+    D2         = remote-control line in (via 10 k), optional
+    D4 to GND  = on/off push-button (momentary), optional
+    D5 to GND  = listen only: never writes, just prints what it reads
     D13 LED    = on: equaliser held | slow blink: waiting for TV
-                 fast blink: listen only | off: bypass
+                 fast blink: listen only | off: switched off
   Serial 115200 baud prints everything it reads and writes.
 
-  Register facts (MSP 34x0G data sheet, Micronas; the 34x1G is the same
-  family with Virtual Dolby added — confirm with listen-only mode first):
+  Register facts (Micronas MSP 34x1G data sheet):
     device address 80h/84h/88h (8-bit write) = 0x40/0x42/0x44 (7-bit)
     write DSP:  [addr] 12h  reg_hi reg_lo  data_hi data_lo
     read DSP:   [addr] 13h  reg_hi reg_lo  [Sr][addr+1] data_hi data_lo
+                (all DSP registers are readable via 13h)
     0x0020 tone mode: high byte 00h = bass/treble, FFh = equaliser
-    0x0021..0x0025 equaliser bands: high byte = dB * 8 (signed), +-12 dB
+    0x0021..0x0025 equaliser bands: high byte = dB * 8 (signed), +-12 dB,
+        one LSB is about 1/8 dB
         band 1 below 120 Hz, 2 = 500 Hz, 3 = 1.5 kHz, 4 = 5 kHz, 5 above 10 kHz
     0x0002 bass, 0x0003 treble: must be 0 while the equaliser is on
+    0x0014 beeper: high byte volume (00 off .. 7F), low byte pitch (40h = 1 kHz)
+    The equaliser sits after the virtualiser (Virtual Dolby) and AVC in the
+    loudspeaker chain, so it works with them on. All registers return to
+    their defaults whenever the chip powers up, e.g. leaving standby.
+
+  Remote: Sony SIRCS. The receiver output idles high and goes low for each
+  burst: a 2.4 ms start burst, then per bit 1.2 ms = 1 or 0.6 ms = 0,
+  least significant bit first; 12, 15 or 20 bits; repeated every 45 ms
+  while a button is held.
 */
 
 #include <Wire.h>
+#include <EEPROM.h>
 
 // ------------------------------------------------------------------ settings
-// Band gains in whole dB, from tools/msp_bands.py (speaker curve, both ears
-// averaged, highest band lowered to +6 dB for headroom). Range -12..+12.
-//                          <120Hz  500Hz  1.5kHz  5kHz  >10kHz
-const int8_t EQ_DB[5]   = {   -1,    -5,     3,     6,     3   };
+// Band gains in dB (1/8 dB steps), from tools/msp_bands.py (speaker curve,
+// both ears averaged, highest band lowered to +6 dB for headroom).
+// Range -12..+12.
+//                         <120Hz   500Hz  1.5kHz  5kHz   >10kHz
+const float EQ_DB[5]   = { -1.0,   -4.75,  3.0,   6.0,   2.75 };
 
 // 7-bit addresses to try. Leave all three unless you know ADR_SEL.
 const uint8_t CANDIDATE_ADDR[] = { 0x40, 0x42, 0x44 };
@@ -53,8 +74,21 @@ const uint32_t BUS_IDLE_US       = 20000;  // quiet time before we talk
 const uint32_t BUS_WAIT_MAX_MS   = 500;    // give up waiting for quiet after this
 const uint32_t I2C_CLOCK_HZ      = 50000;  // slow and safe; MSP allows 1 MHz
 
-const uint8_t PIN_BYPASS = 2;
-const uint8_t PIN_LISTEN = 3;
+// Remote toggle. Copy the code printed in listen-only mode, e.g.
+//   "remote: 12-bit code 0x0A5"  ->  IR_TOGGLE_CODE 0x0A5, IR_TOGGLE_BITS 12
+// Pick a button that does nothing harmful when held (a teletext colour key
+// outside teletext, for example).
+const uint32_t IR_TOGGLE_CODE = 0x000;
+const uint8_t  IR_TOGGLE_BITS = 0;         // 0 = remote toggle off
+const uint32_t IR_HOLD_MS     = 1500;      // hold this long to toggle
+
+// Confirmation beep. Raise BEEP_VOLUME if you can't hear it, 0 = no beep.
+const uint8_t  BEEP_VOLUME = 0x20;         // 00..7F
+const uint8_t  BEEP_PITCH  = 0x40;         // 40h = 1 kHz
+
+const uint8_t PIN_IR     = 2;              // INT0
+const uint8_t PIN_BUTTON = 4;
+const uint8_t PIN_LISTEN = 5;
 const uint8_t PIN_LED    = LED_BUILTIN;
 
 // ------------------------------------------------------------------ registers
@@ -62,10 +96,14 @@ const uint8_t  SUB_WR_DSP = 0x12;
 const uint8_t  SUB_RD_DSP = 0x13;
 const uint16_t REG_BASS   = 0x0002;
 const uint16_t REG_TREBLE = 0x0003;
+const uint16_t REG_BEEPER = 0x0014;
 const uint16_t REG_MODE   = 0x0020;
 const uint16_t REG_BAND1  = 0x0021;
 const uint8_t  MODE_BASS_TREBLE = 0x00;
 const uint8_t  MODE_EQUALISER   = 0xFF;
+
+const int     EE_MAGIC_ADDR = 0, EE_STATE_ADDR = 1;
+const uint8_t EE_MAGIC      = 0xE7;
 
 // ------------------------------------------------------------------ state
 enum State { WAIT_MSP, SETTLING, RUNNING };
@@ -74,6 +112,45 @@ uint8_t  mspAddr = 0;
 uint32_t stateSince = 0;
 uint32_t lastCheck = 0;
 uint32_t rewrites = 0;
+bool     eqEnabled = true;
+bool     beepPending = false;
+
+// ------------------------------------------------------------------ remote
+volatile uint32_t irFallUs = 0, irLastEdgeUs = 0;
+volatile uint32_t irBits = 0;
+volatile uint8_t  irCount = 0;
+volatile bool     irInFrame = false;
+
+// Called on every edge of the remote line. 'low' = burst present.
+void irEdge(bool low, uint32_t t) {
+  irLastEdgeUs = t;
+  if (low) { irFallUs = t; return; }
+  uint32_t w = t - irFallUs;                       // burst length
+  if (w >= 2000 && w <= 2900) {                    // start burst
+    irInFrame = true; irBits = 0; irCount = 0;
+  } else if (irInFrame && irCount < 20 && w >= 400 && w <= 1500) {
+    if (w >= 900) irBits |= (1UL << irCount);
+    irCount++;
+  } else {
+    irInFrame = false;                             // noise
+  }
+}
+
+void irIsr() { irEdge(digitalRead(PIN_IR) == LOW, micros()); }
+
+// Returns true and fills code/bits when a complete frame has ended.
+bool irTakeFrame(uint32_t &code, uint8_t &bits) {
+  bool done = false;
+  noInterrupts();
+  if (irInFrame && micros() - irLastEdgeUs > 3000) {
+    irInFrame = false;
+    if (irCount == 12 || irCount == 15 || irCount == 20) {
+      code = irBits; bits = irCount; done = true;
+    }
+  }
+  interrupts();
+  return done;
+}
 
 // ------------------------------------------------------------------ helpers
 static inline bool busLinesHigh() {
@@ -95,8 +172,13 @@ bool waitBusIdle() {
   return false;
 }
 
-int8_t clampDb(int8_t db) { return db > 12 ? 12 : (db < -12 ? -12 : db); }
-uint8_t dbToByte(int8_t db) { return (uint8_t)(int8_t)(clampDb(db) * 8); }
+// dB -> register high byte: dB * 8, rounded, clamped to -12..+12 dB.
+uint8_t dbToByte(float db) {
+  long eighths = lround(db * 8.0f);
+  if (eighths > 96)  eighths = 96;    // 60h = +12 dB
+  if (eighths < -96) eighths = -96;   // A0h = -12 dB
+  return (uint8_t)(int8_t)eighths;
+}
 
 bool dspRead(uint8_t addr, uint16_t reg, uint16_t &value) {
   if (!waitBusIdle()) return false;
@@ -199,26 +281,84 @@ bool applyBypass() {
   // Back to bass/treble mode. Bass/treble stay at 0 until you touch them in
   // the TV's sound menu, which makes the TV send its own values again.
   if (!dspWrite(mspAddr, REG_MODE, MODE_BASS_TREBLE)) return false;
-  Serial.println(F("bypass: tone mode set to bass/treble"));
+  Serial.println(F("switched off: tone mode set to bass/treble"));
   return true;
 }
 
-void updateLed(bool bypass, bool listen) {
+// One beep = on, two = off. Always ends with the beeper off.
+void beep(uint8_t count) {
+  if (BEEP_VOLUME == 0) return;
+  for (uint8_t i = 0; i < count; i++) {
+    dspWrite(mspAddr, REG_BEEPER, BEEP_VOLUME, BEEP_PITCH);
+    delay(120);
+    dspWrite(mspAddr, REG_BEEPER, 0x00, 0x00);
+    if (i + 1 < count) delay(120);
+  }
+}
+
+void setEnabled(bool on, const __FlashStringHelper *why) {
+  eqEnabled = on;
+  EEPROM.update(EE_MAGIC_ADDR, EE_MAGIC);
+  EEPROM.update(EE_STATE_ADDR, on ? 1 : 0);
+  Serial.print(F("equaliser ")); Serial.print(on ? F("ON") : F("OFF"));
+  Serial.print(F(" (")); Serial.print(why); Serial.println(')');
+  beepPending = (state == RUNNING);           // no beep if the TV is off
+  lastCheck = millis() - CHECK_INTERVAL_MS;   // act on it straight away
+}
+
+void pollButton() {
+  static bool lastRaw = HIGH, stable = HIGH;
+  static uint32_t changedAt = 0;
+  bool raw = digitalRead(PIN_BUTTON);
+  if (raw != lastRaw) { lastRaw = raw; changedAt = millis(); }
+  if (millis() - changedAt > 40 && raw != stable) {
+    stable = raw;
+    if (stable == LOW) setEnabled(!eqEnabled, F("button"));
+  }
+}
+
+void pollRemote(bool listen) {
+  static uint32_t holdStart = 0, lastSeen = 0;
+  static bool fired = false;
+  uint32_t code; uint8_t bits;
+  uint32_t now = millis();
+
+  if (irTakeFrame(code, bits)) {
+    if (listen) {
+      Serial.print(F("remote: ")); Serial.print(bits);
+      Serial.print(F("-bit code 0x")); Serial.println(code, HEX);
+    }
+    bool match = IR_TOGGLE_BITS != 0 && bits == IR_TOGGLE_BITS && code == IR_TOGGLE_CODE;
+    if (match) {
+      if (now - lastSeen > 250) { holdStart = now; fired = false; }  // new press
+      lastSeen = now;
+      if (!fired && now - holdStart >= IR_HOLD_MS) {
+        fired = true;
+        setEnabled(!eqEnabled, F("remote"));
+      }
+    }
+  }
+}
+
+void updateLed(bool listen) {
   uint32_t t = millis();
   bool on;
   if (state != RUNNING)  on = (t / 1000) % 2;   // slow blink: waiting
   else if (listen)       on = (t / 150) % 2;    // fast blink: listen only
-  else if (bypass)       on = false;
-  else                   on = true;
+  else                   on = eqEnabled;
   digitalWrite(PIN_LED, on);
 }
 
 // ------------------------------------------------------------------ main
 void setup() {
-  pinMode(PIN_BYPASS, INPUT_PULLUP);
+  pinMode(PIN_IR, INPUT);                  // driven by the TV's IR receiver
+  pinMode(PIN_BUTTON, INPUT_PULLUP);
   pinMode(PIN_LISTEN, INPUT_PULLUP);
   pinMode(PIN_LED, OUTPUT);
   Serial.begin(115200);
+
+  if (EEPROM.read(EE_MAGIC_ADDR) == EE_MAGIC)
+    eqEnabled = EEPROM.read(EE_STATE_ADDR) != 0;
 
   Wire.begin();
   // Turn OFF the ATmega's internal pull-ups: the TV already has its own, and
@@ -229,18 +369,21 @@ void setup() {
 #if defined(WIRE_HAS_TIMEOUT)
   Wire.setWireTimeout(25000, true);   // MSP may stretch the clock up to 1.8 ms
 #endif
+  attachInterrupt(digitalPinToInterrupt(PIN_IR), irIsr, CHANGE);
 
   Serial.println(F("sony_tv_eq: MSP3411G equaliser holder"));
   Serial.print(F("bands (dB):"));
-  for (uint8_t i = 0; i < 5; i++) { Serial.print(' '); Serial.print(EQ_DB[i]); }
+  for (uint8_t i = 0; i < 5; i++) { Serial.print(' '); Serial.print(EQ_DB[i], 3); }
   Serial.println();
+  Serial.print(F("equaliser is ")); Serial.println(eqEnabled ? F("ON") : F("OFF"));
   enterState(WAIT_MSP);
 }
 
 void loop() {
-  bool bypass = digitalRead(PIN_BYPASS) == LOW;
   bool listen = digitalRead(PIN_LISTEN) == LOW;
-  updateLed(bypass, listen);
+  pollButton();
+  pollRemote(listen);
+  updateLed(listen);
 
   uint32_t now = millis();
   if (now - lastCheck < (state == WAIT_MSP ? 1000UL : CHECK_INTERVAL_MS)) return;
@@ -253,21 +396,26 @@ void loop() {
 
     case SETTLING: {
       bool m;
-      if (!readTone(!bypass, m, true)) { enterState(WAIT_MSP); break; }
+      if (!readTone(eqEnabled, m, true)) { enterState(WAIT_MSP); break; }
       if (now - stateSince >= STARTUP_DELAY_MS) enterState(RUNNING);
       break;
     }
 
     case RUNNING: {
       bool matches;
-      if (!readTone(!bypass, matches, listen)) {
+      if (!readTone(eqEnabled, matches, listen)) {
         Serial.println(F("MSP stopped answering (TV off?)"));
         enterState(WAIT_MSP);
         break;
       }
-      if (matches || listen) break;
-      if (!(bypass ? applyBypass() : applyEq()))
-        Serial.println(F("write failed, will retry"));
+      if (!matches && !listen) {
+        if (!(eqEnabled ? applyEq() : applyBypass()))
+          Serial.println(F("write failed, will retry"));
+      }
+      if (beepPending) {
+        beepPending = false;
+        if (!listen) beep(eqEnabled ? 1 : 2);
+      }
       break;
     }
   }
