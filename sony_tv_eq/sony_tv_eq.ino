@@ -3,10 +3,11 @@
   sound processor (Micronas MSP3411G, FE-2 chassis) and hold it on your
   hearing curve.
 
-  Board:  Arduino Pro Mini / Nano (ATmega328P). Use the 5 V board if the TV's
-          I2C bus idles at 5 V, the 3.3 V board if it idles at 3.3 V.
-          MEASURE FIRST — see README.md.
-  Wires:  SDA -> A4, SCL -> A5, GND -> GND, power -> RAW (or 5V).
+  Board:  Arduino Nano V3 (ATmega328P, 5 V) — or a Pro Mini. The Nano suits
+          a 5 V bus; for a 3.3 V bus use a 3.3 V/8 MHz Pro Mini.
+          MEASURE FIRST — see docs/WALKTHROUGH.md.
+  Wires:  SDA -> A4, SCL -> A5, GND -> GND, TV 5 V -> 5V pin (Nano) or
+          RAW (Pro Mini). Never TV 5 V and USB at the same time.
           Optional: TV's remote-control line (SIRCS) -> 10 k resistor -> D2.
 
   What it does
@@ -116,10 +117,31 @@ bool     eqEnabled = true;
 bool     beepPending = false;
 
 // ------------------------------------------------------------------ remote
+// Frames are decoded, and the toggle button's hold is timed, inside the
+// interrupt. loop() can be busy for a few hundred ms while it waits for a
+// quiet bus, and the hold must not depend on that.
+const uint32_t IR_GAP_US = 250000;                 // longer gap = new press
+
 volatile uint32_t irFallUs = 0, irLastEdgeUs = 0;
 volatile uint32_t irBits = 0;
 volatile uint8_t  irCount = 0;
 volatile bool     irInFrame = false;
+volatile uint32_t irLastCode = 0;                  // last complete frame
+volatile uint8_t  irLastBits = 0;
+volatile bool     irNew = false;
+volatile uint32_t irHoldStartUs = 0, irHoldLastUs = 0;   // toggle button
+volatile uint16_t irPressId = 0;                   // +1 for each new press
+
+// The frame in progress is complete (next start burst, or 3 ms of silence).
+void irFrameDone(uint32_t t) {
+  irInFrame = false;
+  if (irCount != 12 && irCount != 15 && irCount != 20) return;
+  irLastCode = irBits; irLastBits = irCount; irNew = true;
+  if (IR_TOGGLE_BITS != 0 && irCount == IR_TOGGLE_BITS && irBits == IR_TOGGLE_CODE) {
+    if (irPressId == 0 || t - irHoldLastUs > IR_GAP_US) { irHoldStartUs = t; irPressId++; }
+    irHoldLastUs = t;
+  }
+}
 
 // Called on every edge of the remote line. 'low' = burst present.
 void irEdge(bool low, uint32_t t) {
@@ -127,6 +149,7 @@ void irEdge(bool low, uint32_t t) {
   if (low) { irFallUs = t; return; }
   uint32_t w = t - irFallUs;                       // burst length
   if (w >= 2000 && w <= 2900) {                    // start burst
+    if (irInFrame) irFrameDone(t);                 // previous frame ended
     irInFrame = true; irBits = 0; irCount = 0;
   } else if (irInFrame && irCount < 20 && w >= 400 && w <= 1500) {
     if (w >= 900) irBits |= (1UL << irCount);
@@ -138,18 +161,17 @@ void irEdge(bool low, uint32_t t) {
 
 void irIsr() { irEdge(digitalRead(PIN_IR) == LOW, micros()); }
 
-// Returns true and fills code/bits when a complete frame has ended.
+// Returns true and fills code/bits when a new complete frame is waiting.
+// (While loop() is busy only the newest frame is kept, which is fine for
+// printing codes; the hold timing above sees every frame.)
 bool irTakeFrame(uint32_t &code, uint8_t &bits) {
-  bool done = false;
+  bool got = false;
   noInterrupts();
-  if (irInFrame && micros() - irLastEdgeUs > 3000) {
-    irInFrame = false;
-    if (irCount == 12 || irCount == 15 || irCount == 20) {
-      code = irBits; bits = irCount; done = true;
-    }
-  }
+  uint32_t now = micros();
+  if (irInFrame && now - irLastEdgeUs > 3000) irFrameDone(now);
+  if (irNew) { code = irLastCode; bits = irLastBits; irNew = false; got = true; }
   interrupts();
-  return done;
+  return got;
 }
 
 // ------------------------------------------------------------------ helpers
@@ -318,25 +340,22 @@ void pollButton() {
 }
 
 void pollRemote(bool listen) {
-  static uint32_t holdStart = 0, lastSeen = 0;
-  static bool fired = false;
+  static uint16_t firedPress = 0;                 // press that already toggled
   uint32_t code; uint8_t bits;
-  uint32_t now = millis();
 
-  if (irTakeFrame(code, bits)) {
-    if (listen) {
-      Serial.print(F("remote: ")); Serial.print(bits);
-      Serial.print(F("-bit code 0x")); Serial.println(code, HEX);
-    }
-    bool match = IR_TOGGLE_BITS != 0 && bits == IR_TOGGLE_BITS && code == IR_TOGGLE_CODE;
-    if (match) {
-      if (now - lastSeen > 250) { holdStart = now; fired = false; }  // new press
-      lastSeen = now;
-      if (!fired && now - holdStart >= IR_HOLD_MS) {
-        fired = true;
-        setEnabled(!eqEnabled, F("remote"));
-      }
-    }
+  if (irTakeFrame(code, bits) && listen) {
+    Serial.print(F("remote: ")); Serial.print(bits);
+    Serial.print(F("-bit code 0x")); Serial.println(code, HEX);
+  }
+
+  // One toggle per press, once the frames show it held for IR_HOLD_MS.
+  noInterrupts();
+  uint16_t press = irPressId;
+  uint32_t held = irHoldLastUs - irHoldStartUs;
+  interrupts();
+  if (press != 0 && press != firedPress && held >= IR_HOLD_MS * 1000UL) {
+    firedPress = press;
+    setEnabled(!eqEnabled, F("remote"));
   }
 }
 
