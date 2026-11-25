@@ -1,0 +1,475 @@
+--- 2026-11-25 23:01:52 opened /dev/ttyACM0
+23:01:53.191 fake_tv: bench stand-in for the TV's processor
+23:01:53.195 traffic 0/1/2/3, m menu, f fight, h hold, t tap, x other key, e eeprom, s stats
+23:01:56.201 EEPROM check ok (#1)
+23:02:06.215 EEPROM check ok (#2)
+23:02:08.218 bus: 75 ok, 0 failed | EEPROM: 2 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:02:16.226 EEPROM check ok (#3)
+~~~ B5.1
+23:02:20 >>> m
+23:02:20.551 menu change written to the sound chip
+23:02:23.234 bus: 153 ok, 0 failed | EEPROM: 3 ok, 0 FAILED, 0 retries | traffic 1, fight off
+~~~ B5.2
+23:02:26.240 EEPROM check ok (#4)
+~~~ B5.3
+23:02:36.250 EEPROM check ok (#5)
+23:02:38.253 bus: 228 ok, 0 failed | EEPROM: 5 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:02:46.261 EEPROM check ok (#6)
+23:02:53.273 bus: 303 ok, 0 failed | EEPROM: 6 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:02:56.275 EEPROM check ok (#7)
+~~~ B5.7
+23:03:00 >>> h
+23:03:00.268 remote: holding test button 2 s
+23:03:02.292 remote: released
+~~~ B5.8
+23:03:06 >>> t
+23:03:06.269 remote: tapping test button
+23:03:06.293 EEPROM check ok (#8)
+23:03:06.404 remote: released
+23:03:08.292 bus: 378 ok, 0 failed | EEPROM: 8 ok, 0 FAILED, 0 retries | traffic 1, fight off
+~~~ B5.9
+23:03:11 >>> x
+23:03:11.274 remote: holding a different button 2 s
+23:03:13.297 remote: released
+23:03:16.308 EEPROM check ok (#9)
+~~~ B5.10
+23:03:17 >>> h
+23:03:17.278 remote: holding test button 2 s
+23:03:19.306 remote: released
+23:03:23.308 bus: 453 ok, 0 failed | EEPROM: 9 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:03:26.318 EEPROM check ok (#10)
+23:03:36.332 EEPROM check ok (#11)
+23:03:38.327 bus: 528 ok, 0 failed | EEPROM: 11 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:03:46.343 EEPROM check ok (#12)
+23:03:53.346 bus: 603 ok, 0 failed | EEPROM: 12 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:03:56.357 EEPROM check ok (#13)
+23:04:06.367 EEPROM check ok (#14)
+23:04:08.366 bus: 678 ok, 0 failed | EEPROM: 14 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:04:16.382 EEPROM check ok (#15)
+23:04:23.385 bus: 753 ok, 0 failed | EEPROM: 15 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:04:26.392 EEPROM check ok (#16)
+23:04:36.406 EEPROM check ok (#17)
+23:04:38.401 bus: 828 ok, 0 failed | EEPROM: 17 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:04:46.420 EEPROM check ok (#18)
+23:04:53.421 bus: 903 ok, 0 failed | EEPROM: 18 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:04:56.431 EEPROM check ok (#19)
+23:05:06.445 EEPROM check ok (#20)
+23:05:08.440 bus: 978 ok, 0 failed | EEPROM: 20 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:05:16.456 EEPROM check ok (#21)
+23:05:23.459 bus: 1053 ok, 0 failed | EEPROM: 21 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:05:26.470 EEPROM check ok (#22)
+23:05:36.480 EEPROM check ok (#23)
+23:05:38.479 bus: 1128 ok, 0 failed | EEPROM: 23 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:05:46.494 EEPROM check ok (#24)
+23:05:53.498 bus: 1203 ok, 0 failed | EEPROM: 24 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:05:56.505 EEPROM check ok (#25)
+23:06:06.519 EEPROM check ok (#26)
+23:06:08.518 bus: 1278 ok, 0 failed | EEPROM: 26 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:06:16.530 EEPROM check ok (#27)
+23:06:23.534 bus: 1353 ok, 0 failed | EEPROM: 27 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:06:26.544 EEPROM check ok (#28)
+23:06:36.554 EEPROM check ok (#29)
+23:06:38.553 bus: 1428 ok, 0 failed | EEPROM: 29 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:06:46.569 EEPROM check ok (#30)
+23:06:53.573 bus: 1503 ok, 0 failed | EEPROM: 30 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:06:56.583 EEPROM check ok (#31)
+23:07:06.593 EEPROM check ok (#32)
+23:07:08.592 bus: 1578 ok, 0 failed | EEPROM: 32 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:07:16.607 EEPROM check ok (#33)
+23:07:23.611 bus: 1653 ok, 0 failed | EEPROM: 33 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:07:26.618 EEPROM check ok (#34)
+23:07:36.632 EEPROM check ok (#35)
+23:07:38.631 bus: 1728 ok, 0 failed | EEPROM: 35 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:07:46.642 EEPROM check ok (#36)
+23:07:53.650 bus: 1803 ok, 0 failed | EEPROM: 36 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:07:56.657 EEPROM check ok (#37)
+23:08:06.667 EEPROM check ok (#38)
+23:08:08.666 bus: 1878 ok, 0 failed | EEPROM: 38 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:08:16.682 EEPROM check ok (#39)
+23:08:23.685 bus: 1953 ok, 0 failed | EEPROM: 39 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:08:26.696 EEPROM check ok (#40)
+23:08:36.706 EEPROM check ok (#41)
+23:08:38.705 bus: 2028 ok, 0 failed | EEPROM: 41 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:08:46.720 EEPROM check ok (#42)
+23:08:53.724 bus: 2103 ok, 0 failed | EEPROM: 42 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:08:56.731 EEPROM check ok (#43)
+23:09:06.745 EEPROM check ok (#44)
+23:09:08.744 bus: 2178 ok, 0 failed | EEPROM: 44 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:09:16.755 EEPROM check ok (#45)
+23:09:23.759 bus: 2253 ok, 0 failed | EEPROM: 45 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:09:26.770 EEPROM check ok (#46)
+23:09:36.784 EEPROM check ok (#47)
+23:09:38.779 bus: 2328 ok, 0 failed | EEPROM: 47 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:09:46.794 EEPROM check ok (#48)
+23:09:53.798 bus: 2403 ok, 0 failed | EEPROM: 48 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:09:56.809 EEPROM check ok (#49)
+23:10:06.819 EEPROM check ok (#50)
+23:10:08.818 bus: 2478 ok, 0 failed | EEPROM: 50 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:10:16.833 EEPROM check ok (#51)
+23:10:23.837 bus: 2553 ok, 0 failed | EEPROM: 51 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:10:26.844 EEPROM check ok (#52)
+23:10:36.858 EEPROM check ok (#53)
+23:10:38.857 bus: 2628 ok, 0 failed | EEPROM: 53 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:10:46.868 EEPROM check ok (#54)
+23:10:53.872 bus: 2703 ok, 0 failed | EEPROM: 54 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:10:56.883 EEPROM check ok (#55)
+23:11:06.893 EEPROM check ok (#56)
+23:11:08.892 bus: 2778 ok, 0 failed | EEPROM: 56 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:11:16.907 EEPROM check ok (#57)
+23:11:23.911 bus: 2853 ok, 0 failed | EEPROM: 57 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:11:26.922 EEPROM check ok (#58)
+23:11:36.932 EEPROM check ok (#59)
+~~~ B5.7 retry
+23:11:37 >>> h
+23:11:37.219 remote: holding test button 2 s
+23:11:38.931 bus: 2928 ok, 0 failed | EEPROM: 59 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:11:39.246 remote: released
+23:11:46.946 EEPROM check ok (#60)
+23:11:53.950 bus: 3003 ok, 0 failed | EEPROM: 60 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:11:56.957 EEPROM check ok (#61)
+23:12:06.971 EEPROM check ok (#62)
+23:12:08.970 bus: 3078 ok, 0 failed | EEPROM: 62 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:12:16.985 EEPROM check ok (#63)
+23:12:23.989 bus: 3153 ok, 0 failed | EEPROM: 63 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:12:26.996 EEPROM check ok (#64)
+23:12:37.010 EEPROM check ok (#65)
+23:12:39.005 bus: 3228 ok, 0 failed | EEPROM: 65 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:12:47.020 EEPROM check ok (#66)
+23:12:54.024 bus: 3303 ok, 0 failed | EEPROM: 66 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:12:57.035 EEPROM check ok (#67)
+23:13:07.045 EEPROM check ok (#68)
+23:13:09.044 bus: 3378 ok, 0 failed | EEPROM: 68 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:13:17.059 EEPROM check ok (#69)
+23:13:24.063 bus: 3453 ok, 0 failed | EEPROM: 69 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:13:27.070 EEPROM check ok (#70)
+23:13:34 >>> h
+23:13:34.795 remote: holding test button 2 s
+23:13:36.822 remote: released
+23:13:37.084 EEPROM check ok (#71)
+23:13:39.083 bus: 3528 ok, 0 failed | EEPROM: 71 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:13:47.094 EEPROM check ok (#72)
+23:13:54.098 bus: 3603 ok, 0 failed | EEPROM: 72 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:13:57.109 EEPROM check ok (#73)
+23:14:07.123 EEPROM check ok (#74)
+23:14:09.118 bus: 3678 ok, 0 failed | EEPROM: 74 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:14:17.133 EEPROM check ok (#75)
+23:14:24.137 bus: 3753 ok, 0 failed | EEPROM: 75 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:14:27.148 EEPROM check ok (#76)
+23:14:37.158 EEPROM check ok (#77)
+23:14:39.157 bus: 3828 ok, 0 failed | EEPROM: 77 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:14:47.172 EEPROM check ok (#78)
+23:14:54.176 bus: 3903 ok, 0 failed | EEPROM: 78 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:14:57.183 EEPROM check ok (#79)
+23:15:07.197 EEPROM check ok (#80)
+23:15:09.196 bus: 3978 ok, 0 failed | EEPROM: 80 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:15:17.207 EEPROM check ok (#81)
+23:15:24.211 bus: 4053 ok, 0 failed | EEPROM: 81 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:15:27.222 EEPROM check ok (#82)
+23:15:37.232 EEPROM check ok (#83)
+23:15:39.231 bus: 4128 ok, 0 failed | EEPROM: 83 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:15:47.246 EEPROM check ok (#84)
+23:15:53 >>> h
+23:15:53.755 remote: holding test button 2 s
+23:15:54.250 bus: 4203 ok, 0 failed | EEPROM: 84 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:15:55.782 remote: released
+23:15:57.257 EEPROM check ok (#85)
+23:16:07.271 EEPROM check ok (#86)
+23:16:09.270 bus: 4278 ok, 0 failed | EEPROM: 86 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:16:17.285 EEPROM check ok (#87)
+23:16:24.289 bus: 4353 ok, 0 failed | EEPROM: 87 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:16:27.296 EEPROM check ok (#88)
+23:16:37.310 EEPROM check ok (#89)
+23:16:39.305 bus: 4428 ok, 0 failed | EEPROM: 89 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:16:47.320 EEPROM check ok (#90)
+23:16:54.324 bus: 4503 ok, 0 failed | EEPROM: 90 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:16:57.335 EEPROM check ok (#91)
+23:17:07.345 EEPROM check ok (#92)
+23:17:09.344 bus: 4578 ok, 0 failed | EEPROM: 92 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:17:17.359 EEPROM check ok (#93)
+23:17:24.363 bus: 4653 ok, 0 failed | EEPROM: 93 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:17:27.370 EEPROM check ok (#94)
+23:17:37.384 EEPROM check ok (#95)
+23:17:37 >>> h
+23:17:37.732 remote: holding test button 2 s
+23:17:39.383 bus: 4728 ok, 0 failed | EEPROM: 95 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:17:39.755 remote: released
+~~~ B5.8
+23:17:46 >>> t
+23:17:46.759 remote: tapping test button
+23:17:46.890 remote: released
+23:17:47.394 EEPROM check ok (#96)
+~~~ B5.9
+23:17:51 >>> x
+23:17:51.761 remote: holding a different button 2 s
+23:17:53.788 remote: released
+23:17:54.398 bus: 4802 ok, 0 failed | EEPROM: 96 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:17:57.409 EEPROM check ok (#97)
+~~~ B5.10
+23:17:57 >>> h
+23:17:57.765 remote: holding test button 2 s
+23:17:59.792 remote: released
+23:18:07.419 EEPROM check ok (#98)
+23:18:09.418 bus: 4877 ok, 0 failed | EEPROM: 98 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:18:17.433 EEPROM check ok (#99)
+23:18:24.437 bus: 4952 ok, 0 failed | EEPROM: 99 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:18:27.444 EEPROM check ok (#100)
+23:18:37.458 EEPROM check ok (#101)
+23:18:39.457 bus: 5027 ok, 0 failed | EEPROM: 101 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:18:47.468 EEPROM check ok (#102)
+23:18:54.472 bus: 5102 ok, 0 failed | EEPROM: 102 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:18:57.483 EEPROM check ok (#103)
+23:19:07.493 EEPROM check ok (#104)
+23:19:09.492 bus: 5177 ok, 0 failed | EEPROM: 104 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:19:17.507 EEPROM check ok (#105)
+23:19:24.511 bus: 5252 ok, 0 failed | EEPROM: 105 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:19:32.723 no memory chip at 0x57: EEPROM check skipped
+23:19:37.532 EEPROM check ok (#106)
+23:19:39.531 bus: 5301 ok, 0 failed | EEPROM: 106 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:19:47.546 EEPROM check ok (#107)
+23:19:54.550 bus: 5376 ok, 0 failed | EEPROM: 107 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:19:57.557 EEPROM check ok (#108)
+23:20:07.571 EEPROM check ok (#109)
+23:20:09.566 bus: 5451 ok, 0 failed | EEPROM: 109 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:20:17.581 EEPROM check ok (#110)
+23:20:24.585 bus: 5526 ok, 0 failed | EEPROM: 110 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:20:27.595 EEPROM check ok (#111)
+23:20:37.606 EEPROM check ok (#112)
+23:20:39.605 bus: 5601 ok, 0 failed | EEPROM: 112 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:20:47.620 EEPROM check ok (#113)
+~~~ B5.4
+23:20:48 >>> t
+23:20:48.640 remote: tapping test button
+23:20:48.771 remote: released
+~~~ B5.5
+23:20:54.624 bus: 5676 ok, 0 failed | EEPROM: 113 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:20:57.631 EEPROM check ok (#114)
+23:21:07.645 EEPROM check ok (#115)
+23:21:09.644 bus: 5751 ok, 0 failed | EEPROM: 115 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:21:17.655 EEPROM check ok (#116)
+23:21:24.659 bus: 5826 ok, 0 failed | EEPROM: 116 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:21:27.670 EEPROM check ok (#117)
+23:21:37.684 EEPROM check ok (#118)
+23:21:39.679 bus: 5901 ok, 0 failed | EEPROM: 118 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:21:47.694 EEPROM check ok (#119)
+23:21:54.698 bus: 5976 ok, 0 failed | EEPROM: 119 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:21:57.705 EEPROM check ok (#120)
+23:22:13.801 EEPROM check ok (#121)
+23:22:13.805 bus: 6041 ok, 1 failed | EEPROM: 121 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:22:23.812 EEPROM check ok (#122)
+23:22:28.821 bus: 6116 ok, 1 failed | EEPROM: 122 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:22:33.822 EEPROM check ok (#123)
+~~~ B5 done, EQ back on
+23:22:39 >>> h
+23:22:39.830 remote: holding test button 2 s
+23:22:41.854 remote: released
+23:22:43.836 EEPROM check ok (#124)
+23:22:43.844 bus: 6190 ok, 1 failed | EEPROM: 124 ok, 0 FAILED, 0 retries | traffic 1, fight off
+~~~ B6 start 23:22:47
+23:22:47 >>> 3
+23:22:47.686 traffic 3
+23:22:48 >>> f
+23:22:48.690 fight on
+23:22:48.694 menu change written to the sound chip
+23:22:53.850 EEPROM check ok (#125)
+23:22:58.704 menu change written to the sound chip
+23:22:58.856 bus: 6741 ok, 1 failed | EEPROM: 125 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:23:03.861 EEPROM check ok (#126)
+23:23:08.718 menu change written to the sound chip
+23:23:13.875 EEPROM check ok (#127)
+23:23:13.879 bus: 7457 ok, 2 failed | EEPROM: 127 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:23:18.729 menu change written to the sound chip
+23:23:23.885 EEPROM check ok (#128)
+23:23:28.743 menu change written to the sound chip
+23:23:28.891 bus: 8179 ok, 2 failed | EEPROM: 128 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:23:33.900 EEPROM check ok (#129)
+23:23:38.754 menu change written to the sound chip
+23:23:43.910 EEPROM check ok (#130)
+23:23:43.918 bus: 8898 ok, 2 failed | EEPROM: 130 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:23:48.768 menu change written to the sound chip
+23:23:53.924 EEPROM check ok (#131)
+23:23:58.778 menu change written to the sound chip
+23:23:58.930 bus: 9612 ok, 2 failed | EEPROM: 131 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:24:03.935 EEPROM check ok (#132)
+23:24:08.792 menu change written to the sound chip
+23:24:13.949 EEPROM check ok (#133)
+23:24:13.957 bus: 10332 ok, 2 failed | EEPROM: 133 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:24:18.803 menu change written to the sound chip
+23:24:23.959 EEPROM check ok (#134)
+23:24:28.817 menu change written to the sound chip
+23:24:28.969 bus: 11049 ok, 3 failed | EEPROM: 134 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:24:33.974 EEPROM check ok (#135)
+23:24:38.828 menu change written to the sound chip
+23:24:43.984 EEPROM check ok (#136)
+23:24:43.992 bus: 11770 ok, 3 failed | EEPROM: 136 ok, 0 FAILED, 0 retries | traffic 3, fight on
+~~~ B6 hold 1 23:24:48
+23:24:48 >>> h
+23:24:48.707 remote: holding test button 2 s
+23:24:48.842 menu change written to the sound chip
+23:24:50.734 remote: released
+23:24:53.998 EEPROM check ok (#137)
+23:24:58.852 menu change written to the sound chip
+23:24:59.004 bus: 12482 ok, 3 failed | EEPROM: 137 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:25:04.009 EEPROM check ok (#138)
+23:25:08.866 menu change written to the sound chip
+23:25:14.023 EEPROM check ok (#139)
+23:25:14.027 bus: 13198 ok, 3 failed | EEPROM: 139 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:25:18.881 menu change written to the sound chip
+23:25:24.033 EEPROM check ok (#140)
+23:25:28.891 menu change written to the sound chip
+23:25:29.043 bus: 13916 ok, 3 failed | EEPROM: 140 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:25:34.048 EEPROM check ok (#141)
+23:25:38.905 menu change written to the sound chip
+23:25:44.058 EEPROM check ok (#142)
+23:25:44.066 bus: 14635 ok, 3 failed | EEPROM: 142 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:25:48.916 menu change written to the sound chip
+23:25:54.072 EEPROM check ok (#143)
+23:25:58.930 menu change written to the sound chip
+23:25:59.078 bus: 15349 ok, 3 failed | EEPROM: 143 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:26:04.087 EEPROM check ok (#144)
+23:26:08.940 menu change written to the sound chip
+23:26:14.097 EEPROM check ok (#145)
+23:26:14.105 bus: 16070 ok, 3 failed | EEPROM: 145 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:26:18.955 menu change written to the sound chip
+23:26:24.111 EEPROM check ok (#146)
+23:26:28.965 menu change written to the sound chip
+23:26:29.117 bus: 16787 ok, 3 failed | EEPROM: 146 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:26:34.122 EEPROM check ok (#147)
+23:26:38.979 menu change written to the sound chip
+23:26:44.132 EEPROM check ok (#148)
+23:26:44.140 bus: 17505 ok, 3 failed | EEPROM: 148 ok, 0 FAILED, 0 retries | traffic 3, fight on
+~~~ B6 hold 2 23:26:48
+23:26:48 >>> h
+23:26:48.723 remote: holding test button 2 s
+23:26:48.990 menu change written to the sound chip
+23:26:50.747 remote: released
+23:26:54.146 EEPROM check ok (#149)
+23:26:59.004 menu change written to the sound chip
+23:26:59.156 bus: 18219 ok, 3 failed | EEPROM: 149 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:27:04.157 EEPROM check ok (#150)
+23:27:09.015 menu change written to the sound chip
+23:27:14.171 EEPROM check ok (#151)
+23:27:14.179 bus: 18939 ok, 3 failed | EEPROM: 151 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:27:19.029 menu change written to the sound chip
+23:27:24.185 EEPROM check ok (#152)
+23:27:29.039 menu change written to the sound chip
+23:27:29.191 bus: 19658 ok, 3 failed | EEPROM: 152 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:27:34.196 EEPROM check ok (#153)
+23:27:39.053 menu change written to the sound chip
+23:27:44.210 EEPROM check ok (#154)
+23:27:44.214 bus: 20376 ok, 3 failed | EEPROM: 154 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:27:49.064 menu change written to the sound chip
+23:27:54.220 EEPROM check ok (#155)
+23:27:59.078 menu change written to the sound chip
+23:27:59.226 bus: 21096 ok, 3 failed | EEPROM: 155 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:28:04.235 EEPROM check ok (#156)
+23:28:09.088 menu change written to the sound chip
+23:28:14.245 EEPROM check ok (#157)
+23:28:14.253 bus: 21810 ok, 4 failed | EEPROM: 157 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:28:19.103 menu change written to the sound chip
+23:28:24.259 EEPROM check ok (#158)
+23:28:29.117 menu change written to the sound chip
+23:28:29.265 bus: 22528 ok, 4 failed | EEPROM: 158 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:28:34.270 EEPROM check ok (#159)
+23:28:39.127 menu change written to the sound chip
+23:28:44.284 EEPROM check ok (#160)
+23:28:44.292 bus: 23246 ok, 4 failed | EEPROM: 160 ok, 0 FAILED, 0 retries | traffic 3, fight on
+~~~ B6 hold 3 23:28:48
+23:28:48 >>> h
+23:28:48.740 remote: holding test button 2 s
+23:28:49.138 menu change written to the sound chip
+23:28:50.764 remote: released
+23:28:54.294 EEPROM check ok (#161)
+23:28:59.152 menu change written to the sound chip
+23:28:59.303 bus: 23958 ok, 4 failed | EEPROM: 161 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:29:04.309 EEPROM check ok (#162)
+23:29:09.162 menu change written to the sound chip
+23:29:14.319 EEPROM check ok (#163)
+23:29:14.327 bus: 24675 ok, 4 failed | EEPROM: 163 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:29:19.177 menu change written to the sound chip
+23:29:24.333 EEPROM check ok (#164)
+23:29:29.187 menu change written to the sound chip
+23:29:29.339 bus: 25393 ok, 4 failed | EEPROM: 164 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:29:34.344 EEPROM check ok (#165)
+23:29:39.201 menu change written to the sound chip
+23:29:44.358 EEPROM check ok (#166)
+23:29:44.362 bus: 26111 ok, 4 failed | EEPROM: 166 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:29:49.216 menu change written to the sound chip
+23:29:54.368 EEPROM check ok (#167)
+23:29:59.226 menu change written to the sound chip
+23:29:59.377 bus: 26831 ok, 4 failed | EEPROM: 167 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:30:04.383 EEPROM check ok (#168)
+23:30:09.240 menu change written to the sound chip
+23:30:14.393 EEPROM check ok (#169)
+23:30:14.401 bus: 27549 ok, 4 failed | EEPROM: 169 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:30:19.251 menu change written to the sound chip
+23:30:24.407 EEPROM check ok (#170)
+23:30:29.265 menu change written to the sound chip
+23:30:29.413 bus: 28267 ok, 4 failed | EEPROM: 170 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:30:34.418 EEPROM check ok (#171)
+23:30:39.275 menu change written to the sound chip
+23:30:44.432 EEPROM check ok (#172)
+23:30:44.440 bus: 28988 ok, 4 failed | EEPROM: 172 ok, 0 FAILED, 0 retries | traffic 3, fight on
+~~~ B6 hold 4 23:30:48
+23:30:48 >>> h
+23:30:48.753 remote: holding test button 2 s
+23:30:49.290 menu change written to the sound chip
+23:30:50.781 remote: released
+23:30:54.442 EEPROM check ok (#173)
+23:30:59.300 menu change written to the sound chip
+23:30:59.452 bus: 29700 ok, 4 failed | EEPROM: 173 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:31:04.457 EEPROM check ok (#174)
+23:31:09.314 menu change written to the sound chip
+23:31:14.471 EEPROM check ok (#175)
+23:31:14.475 bus: 30418 ok, 4 failed | EEPROM: 175 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:31:19.325 menu change written to the sound chip
+23:31:24.481 EEPROM check ok (#176)
+23:31:29.339 menu change written to the sound chip
+23:31:29.487 bus: 31136 ok, 4 failed | EEPROM: 176 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:31:34.492 EEPROM check ok (#177)
+23:31:39.349 menu change written to the sound chip
+23:31:44.506 EEPROM check ok (#178)
+23:31:44.514 bus: 31853 ok, 4 failed | EEPROM: 178 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:31:49.364 menu change written to the sound chip
+23:31:54.516 EEPROM check ok (#179)
+23:31:59.374 menu change written to the sound chip
+23:31:59.525 bus: 32571 ok, 4 failed | EEPROM: 179 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:32:04.531 EEPROM check ok (#180)
+23:32:09.388 menu change written to the sound chip
+23:32:14.545 EEPROM check ok (#181)
+23:32:14.549 bus: 33285 ok, 4 failed | EEPROM: 181 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:32:19.399 menu change written to the sound chip
+23:32:24.555 EEPROM check ok (#182)
+23:32:29.413 menu change written to the sound chip
+23:32:29.561 bus: 34004 ok, 4 failed | EEPROM: 182 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:32:34.570 EEPROM check ok (#183)
+23:32:39.423 menu change written to the sound chip
+23:32:44.580 EEPROM check ok (#184)
+23:32:44.588 bus: 34721 ok, 4 failed | EEPROM: 184 ok, 0 FAILED, 0 retries | traffic 3, fight on
+~~~ B6 end 23:32:48
+23:32:48 >>> s
+23:32:48.774 bus: 34922 ok, 4 failed | EEPROM: 184 ok, 0 FAILED, 0 retries | traffic 3, fight on
+23:32:49.438 menu change written to the sound chip
+23:32:50 >>> f
+23:32:50.773 fight off
+23:32:51 >>> 1
+23:32:51.776 traffic 1
+23:32:54.594 EEPROM check ok (#185)
+23:32:59.600 bus: 35105 ok, 4 failed | EEPROM: 185 ok, 0 FAILED, 0 retries | traffic 1, fight off
+~~~ B7 heavy 23:33:03
+23:33:03 >>> 2
+23:33:03.298 traffic 2
+23:33:04.605 EEPROM check ok (#186)
+23:33:14.615 EEPROM check ok (#187)
+23:33:14.623 bus: 35867 ok, 4 failed | EEPROM: 187 ok, 0 FAILED, 0 retries | traffic 2, fight off
+~~~ B7 back to 1 23:33:15
+23:33:15 >>> 1
+23:33:15.315 traffic 1
+23:33:24.629 EEPROM check ok (#188)
+23:33:29.638 bus: 35986 ok, 4 failed | EEPROM: 188 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:33:34.644 EEPROM check ok (#189)
+23:33:35 >>> s
+23:33:35.324 bus: 36014 ok, 4 failed | EEPROM: 189 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:33:44.654 EEPROM check ok (#190)
+23:33:44.662 bus: 36061 ok, 4 failed | EEPROM: 190 ok, 0 FAILED, 0 retries | traffic 1, fight off
+23:33:54.668 EEPROM check ok (#191)
+23:33:59.673 bus: 36136 ok, 4 failed | EEPROM: 191 ok, 0 FAILED, 0 retries | traffic 1, fight off
