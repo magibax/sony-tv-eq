@@ -53,9 +53,9 @@ the TV is opened.
 | Registers can't be read back | **Resolved.** The data sheet says all DSP registers are readable | — |
 | Settings lost after standby | **Handled.** The chip resets on power-up; the sketch rewrites | Log shows one rewrite per power-on |
 | Sound chip on a different bus from IC004 | Open | Continuity check, walkthrough C2 |
-| Wrong bus voltage for the board | Open | Meter, walkthrough C2 |
+| Wrong bus voltage for the board | Open. The service manual shows a +3.3V STBY rail, so 3.3 V is possible | Meter at IC004 before the CH341A or Nano goes on (walkthrough C1, C2) |
 | Sony's software keeps rewriting the tone settings | Open | Listen-only, then live log (walkthrough C5, C7) |
-| TV treats changes as a fault (error E10, resets) | Open | Walkthrough C5, C7 |
+| TV treats changes as a fault (error E10, resets) | Open | E10 = SOUNDP in the service error log; read the log before and after each run (walkthrough section 6, C5, C7) |
 | Bus never quiet, or the TV's processor mishandles a clash | Open, low | Bench clash and busy-bus tests (walkthrough B6–B7); log shows `write failed`; IC004 backup covers the worst case |
 | Spikes from tube arcing upset the board | Open, low | Short twisted wires; 100–330 Ω in series with SDA/SCL if needed |
 | Works but helps too little (5 broad bands, small speakers, clipping limits) | Open | Listening; tune bands and `MAX_BAND` |
@@ -142,10 +142,12 @@ The [walkthrough](docs/WALKTHROUGH.md) has each step in full.
 2. **Bench test**: Nano A runs this sketch, Nano B pretends to be the sound
    chip, the Mega pretends to be the TV. Covers bus clashes, a busy bus,
    clock stretching, standby, the remote hold and the button.
-3. **Back up IC004** (the TV's settings memory) with the CH341A.
+3. **Back up IC004** (the TV's settings memory) with the CH341A, after
+   measuring its pins: the black CH341A drives 5 V onto the bus.
 4. **Find and measure the bus**: continuity from IC004 to the MSP3411G's
    SDA/SCL pins; 5 V or 3.3 V; does it stay up in standby.
-5. **Listen-only run** (D5 jumper fitted, USB power from a laptop on
+5. **Listen-only run**, with the TV's error log read before and after
+   (standby, then i+ 5 Vol− TV on the remote; 80 clears it) (D5 jumper fitted, USB power from a laptop on
    battery): the board reads and prints, writes nothing.
 6. **Learn the remote code** on the SIRCS line (CN405 pin 7, through 10 kΩ to
    D2).

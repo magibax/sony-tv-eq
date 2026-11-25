@@ -68,7 +68,8 @@ wrong. It's not in the box.
 buzzer on its I/O pins. They would load the TV's bus and remote lines.
 
 **If the TV's bus turns out to be 3.3 V** (step C2): the 5 V Nano would only
-just work. Buy a 3.3 V/8 MHz Pro Mini (a few pounds) and a USB-serial adapter;
+just work. The service manual's block diagram shows a "+3.3V STBY" rail and a
+"3.3V REG" on the A board, so this is a real possibility, not a remote one. Buy a 3.3 V/8 MHz Pro Mini (a few pounds) and a USB-serial adapter;
 the sketch runs on it unchanged. The XIAO and Pico in the box are 3.3 V boards
 too, but the sketch would need porting to them.
 
@@ -302,27 +303,75 @@ Set it back to 0 afterwards.
 
 ## 6. Stage C: in the TV
 
+### The TV's error log
+
+The FE-2 chassis counts its own faults and keeps the counts in the settings
+memory. Use this log to check that the Nano hasn't upset anything. It is the
+"FE-2 Self Diagnostic Software" page of the service manual.
+
+1. Switch the TV on at the main power switch and leave it in **standby**.
+2. On the remote, press **i+** (on-screen display), **5**, **Vol−**, **TV**.
+3. The error menu shows a count (0–255) for each code and the TV's working
+   hours:
+
+   | Code | Name | Meaning |
+   |---|---|---|
+   | E02 | OCP | Over-current protection |
+   | E04 | VSYNC | No vertical sync |
+   | E05 | IKR | IKR error at power-on |
+   | **E06** | **IIC** | **Bus clock or data line held low at power-on** |
+   | **E07** | **NVM** | **Settings memory (IC004) didn't answer at power-on** |
+   | E08 | JUNGLE | Jungle controller |
+   | **E09** | **TUNER** | **Tuner didn't answer at power-on** |
+   | **E10** | **SOUNDP** | **Sound processor (the MSP3411G) error** |
+   | E11 | 8V | Jungle controller 8 V error |
+
+4. **Photograph or write down every count.** Pressing **80** on the remote
+   clears them all, so only clear them after you've recorded them.
+
+The four in bold are the ones the Nano could affect. Read the log:
+
+- before the first connection (C5), to know what was there already;
+- after the listen-only run (C5);
+- after the live run (C7), and once after the final fit (C8).
+
+If any of E06, E07, E09 or E10 has gone up since the last reading, stop and
+disconnect the Nano.
+
+The standby LED also flashes fault codes as they happen: count the flashes.
+**6 flashes** means the bus lines were held low at power-on, which is what an
+unpowered Nano on a live bus would do. 7, 9 and 10 flashes match E07, E09
+and E10 above.
+
 ### C1. Back up the settings memory (IC004)
 
 IC004 on the A board is the TV's settings EEPROM. It holds the factory
 picture-geometry adjustments, which are tedious to redo. Save a copy before
 anything else.
 
-1. Unplug the set and discharge the tube.
-2. Find IC004 and note its exact marking (a 24Cxx-type I2C memory).
-3. **Surface-mount (SOIC-8):** clip on the SOIC-8 clip (pin 1 to the red
+1. **Measure first.** With the TV on, measure IC004's pin 8 (supply) and
+   pins 5 and 6 (SDA, SCL) to ground. The black CH341A puts 5 V on the data
+   lines, so this decides how you read the chip:
+   - **About 5 V:** use the clip as below.
+   - **About 3.3 V:** don't clip a 5 V CH341A onto it. Read the chip out of
+     circuit with the CH341A's 3.3 V modification, or use a 3.3 V
+     programmer. Then follow the 3.3 V note in section 1 for the Nano too.
+
+   Note the readings; C2 uses them.
+2. Unplug the set and discharge the tube.
+3. Find IC004 and note its exact marking (a 24Cxx-type I2C memory).
+4. **Surface-mount (SOIC-8):** clip on the SOIC-8 clip (pin 1 to the red
    wire) with the CH341A unplugged from the PC, then plug it in.
    **Through-hole (DIP-8):** the clip won't fit. Either remove the chip with
    the desoldering station and read it in the CH341A's socket, or fit an
    8-pin socket while you're at it.
-4. Read it **twice** and check the two files are identical. If reads
+5. Read it **twice** and check the two files are identical. If reads
    differ, the clip is powering other chips on the board: read it out of
    circuit instead.
-5. Keep the file somewhere safe, and a second copy somewhere else.
+6. Keep the file somewhere safe, and a second copy somewhere else.
 
 Most CH341A boards (the black ones) put 5 V on the data lines. That's fine
-for a TV's 5 V memory chip. Don't use it on a 3.3 V chip without the 3.3 V
-modification.
+for a TV's 5 V memory chip, which is why step 1 measures first.
 
 ### C2. Find the bus and measure it
 
@@ -344,11 +393,14 @@ Sony's `MSP3411G-PP` is most likely the 64-pin DIP. Count the pins on the
 chip itself to be sure. If IC004's lines don't connect to it, tap at the
 sound chip's own pins instead.
 
-**Measure.** With the TV **on**, measure SDA and SCL to ground:
+**Measure.** You did this at IC004 in C1. If you tap at the sound chip
+instead, measure there too, with the TV **on**, before the Nano is ever
+connected:
 
 - **About 5 V:** the Nano is right. Carry on.
-- **About 3.3 V:** stop. See "If the TV's bus turns out to be 3.3 V" in
-  section 1.
+- **About 3.3 V:** stop. The service manual shows a 3.3 V standby rail and
+  regulator, so this is a real possibility. See "If the TV's bus turns out
+  to be 3.3 V" in section 1.
 
 Then put the TV in **standby** and measure again. Note whether the bus stays
 powered; C3 depends on it.
@@ -389,22 +441,28 @@ wire.
 
 ### C5. Listen-only run (writes nothing)
 
-1. Laptop on battery. Plug the Nano in by USB and open the Serial Monitor
+1. **Read the error log** (start of this section) and record the counts.
+   Then unplug the set to connect the Nano as in C4.
+2. Laptop on battery. Plug the Nano in by USB and open the Serial Monitor
    (115200).
-2. Plug the TV in and switch it on. The log should show
+3. Plug the TV in and switch it on. The log should show
    `MSP answered at 0x40 (8-bit 0x80)` (or 0x42/0x44), then `read:` lines.
-3. Change channels, switch inputs, move bass and treble in the menu, and go
+4. Change channels, switch inputs, move bass and treble in the menu, and go
    to standby and back. Note which values change. `mode` is normally
    `0000`, and `bass`/`treble` follow the menu.
-4. Watch the TV: it should behave exactly as normal.
-5. Save the log.
+5. Watch the TV: it should behave exactly as normal.
+6. Save the log.
+7. Put the TV in standby and **read the error log again**. Compare it with
+   step 1.
 
 **Stop and disconnect** if:
 
 - nothing answers (check the wiring, the bus voltage and the continuity from
   C2);
 - the TV won't start, shows error E10 (sound processor) or loses picture
-  settings.
+  settings;
+- the standby LED flashes 6 times (bus held low at power-on);
+- E06, E07, E09 or E10 in the error log went up.
 
 What the log tells you:
 
@@ -465,6 +523,8 @@ What the log tells you:
      Stop and look at the log.
    - **An occasional `write failed, will retry`** is normal.
    - **Picture settings unchanged and no E10:** good.
+5. Read the error log again. E06, E07, E09 and E10 should be where they
+   were after C5.
 
 ### C8. Fit it
 
@@ -486,6 +546,7 @@ What the log tells you:
    cover.
 8. Reassemble. Switch on and wait about 15 s. Then check the remote hold
    gives one or two beeps, and that the sound changes.
+9. After a day or two of normal use, read the error log once more.
 
 ---
 
@@ -521,7 +582,8 @@ After each change, flash the Nano by USB with the TV's 5 V wire
 | Bench: `EEPROM check FAILED` | A corrupted transfer on the bus | Stop. Save the logs and report back before going near the TV |
 | Bench: hold doesn't toggle | Code not set to 0xA5/12, or the 10 kΩ / D7–D2 wire is missing | See B1 and B3 |
 | TV: no `MSP answered` | Wrong tap point, bus not shared with the sound chip, or another address | Recheck continuity to the MSP3411G (C2); tap at the chip instead; a logic analyser shows the address |
-| TV won't start, or shows E10 | The Nano loads the bus, or the TV dislikes a second device | Disconnect at once. Check the Nano is powered whenever the bus is |
+| TV won't start, shows E10, or the standby LED flashes 6 times | The Nano loads the bus, or the TV dislikes a second device | Disconnect at once. Read the error log (start of section 6). Check the Nano is powered whenever the bus is |
+| E06, E07, E09 or E10 count went up | The bus was disturbed at power-on | Disconnect. Record the counts before clearing them with **80**, and report back with the Nano log |
 | Picture settings lost | Settings memory disturbed | Restore IC004 from the C1 backup with the CH341A |
 | A rewrite every 2 s | Sony's software keeps resetting the tone settings | Send the log; the sketch may need to keep out of the TV's way differently |
 | `write failed` now and then | The TV's processor talked at the same moment | Normal if occasional; it retries next cycle |
