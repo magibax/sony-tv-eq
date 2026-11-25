@@ -1,1 +1,9 @@
+__pycache__/
+*.pyc
+build/
+*.hex
+*.elf
+.vscode/
+
+# local serial logs (tools/serlog.py)
 logs/
