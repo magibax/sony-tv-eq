@@ -6,6 +6,7 @@ up after the Nano is connected, stop and disconnect it.
 | When | E02 OCP | E03 OVP | E04 VSYNC | E05 IKR | E06 IIC | E07 NVM | E08 JUNGLE | E09 TUNER | E10 SOUNDP | E11 8V | Hours |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-25, before any work | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 2 | 10368 h 5 min |
+| 2026-11-26, after opening, measuring and reassembling (no Nano connected) | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 2 | (as reported: all unchanged) |
 
 # IC004 (M24C08) leg voltages, TV on, 2026-11-26
 
