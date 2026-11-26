@@ -17,18 +17,31 @@ the TV is opened.
 | `bench/fake_tv/fake_tv.ino` | Bench stand-in for the TV's processor (the Mega): bus traffic, settings-memory checks, menu changes, remote frames |
 | `tests/host_sim/run.sh` | Runs all three sketches together on a PC (needs only `g++`) |
 | `tools/msp_bands.py` | Turns the audiogram into the five band gains (standard library only) |
+| `tools/serlog.py` | Logs a board's serial output with timestamps and passes commands to it (standard library only) |
+| `tools/run_b6.sh` | Runs the 10-minute bench clash test (B6) unattended |
+| `bench/results/2026-11-25/` | Bench test logs, results and a photo of the wiring |
+| `tv/ERROR_LOG.md` | The TV's error-log readings and bus voltage measurements |
+
+## Progress
+
+| Date | Step | Result |
+|---|---|---|
+| 2026-11-25 | Stage A, PC simulation | All 28 checks pass |
+| 2026-11-25 | Stage B, bench test (B4–B7) | **Passed** on real hardware. 10-minute clash test: 0 corrupted settings-memory transfers, 0 bad frames, the remote toggled every time. See `bench/results/2026-11-25/RESULTS.md` |
+| 2026-11-25 | TV error log before any work | E06/E07/E10 = 0, E09 = 1 (`tv/ERROR_LOG.md`) |
+| 2026-11-26 | Opened the TV, found the chips | Sound chip: MSP 3411G, IC201, 64-pin DIP. Settings memory: IC004, M24C08 (SOIC-8), on the **underside** of the A board below the audio amplifier, reachable through a window in the chassis frame in the service position |
+| 2026-11-26 | C1: measured IC004 | **The bus is 3.3 V, not 5 V**, and stays powered in standby (TV on: 3.7 V supply, 3.1 V average on the busy data lines; standby: 3.2 V on all four). Error log unchanged afterwards |
+| Next | Level converter + IC004 backup | A BSS138 level converter goes between the 5 V Nano and the TV's bus; the Nano then reads IC004 over the live bus as the backup |
 
 ## Test status: read this first
 
-- **Not yet run on real hardware.** `tests/host_sim/run.sh` builds the EQ
-  sketch, the fake sound chip and the fake TV with a desktop compiler against
-  stand-in Arduino headers and runs them together on a simulated bus. All 28
-  checks pass: start-up and settling, rewrites after menu and channel
-  changes, standby, listen-only, remote hold and tap, a different button,
-  the push-button, beeps and the saved on/off choice. It has not been built
-  with the real Arduino toolchain. The **bench test** in the walkthrough is
-  the next step: the same checks on real chips, plus bus clashes and clock
-  stretching, which the PC simulation can't model.
+- **Bench test passed on real hardware (2026-11-25).** All three sketches
+  build with arduino-cli (arduino:avr 1.8.8) and ran on two Nano clones and a
+  Mega. Every B4–B7 check passed, including the 10-minute clash test (B6):
+  the fake TV's settings-memory checks never failed, the fake sound chip saw
+  no bad frames, and the remote hold toggled every time. Clock stretching
+  (B8) was not run. The PC simulation (`tests/host_sim/run.sh`, 28 checks)
+  also passes.
 - **Found by the simulation and fixed:** the remote hold was timed in the
   main loop, which pauses while it waits for a quiet bus. A busy bus could
   make a hold restart and miss its toggle. The hold is now timed in the
@@ -41,8 +54,10 @@ the TV is opened.
 - **Still unknown until tried on the TV:** how often Sony's software rewrites the
   sound registers, and whether it minds a second device on the bus. Do the
   listen-only run (walkthrough C5) before writing anything.
-- **The TV's I2C bus voltage and the sound chip's address pin are unknown.**
-  The sketch finds the address itself. You must measure the bus voltage.
+- **The TV's I2C bus is 3.3 V** (measured at IC004, 2026-11-26). The 5 V
+  Nano must not connect to it directly: it goes through a BSS138 level
+  converter. The sound chip's address pin is still unknown; the sketch finds
+  the address itself.
 
 ## Will it work? What could still stop it
 
@@ -53,10 +68,10 @@ the TV is opened.
 | Registers can't be read back | **Resolved.** The data sheet says all DSP registers are readable | — |
 | Settings lost after standby | **Handled.** The chip resets on power-up; the sketch rewrites | Log shows one rewrite per power-on |
 | Sound chip on a different bus from IC004 | Open | Continuity check, walkthrough C2 |
-| Wrong bus voltage for the board | Open. The service manual shows a +3.3V STBY rail, so 3.3 V is possible | Meter at IC004 before the CH341A or Nano goes on (walkthrough C1, C2) |
+| Wrong bus voltage for the board | **Measured: 3.3 V**, powered in standby. Handled with a BSS138 level converter between the Nano and the bus | — |
 | Sony's software keeps rewriting the tone settings | Open | Listen-only, then live log (walkthrough C5, C7) |
 | TV treats changes as a fault (error E10, resets) | Open | E10 = SOUNDP in the service error log; read the log before and after each run (walkthrough section 6, C5, C7) |
-| Bus never quiet, or the TV's processor mishandles a clash | Open, low | Bench clash and busy-bus tests (walkthrough B6–B7); log shows `write failed`; IC004 backup covers the worst case |
+| Bus never quiet, or the TV's processor mishandles a clash | Bench: **passed** (B6–B7). TV: open, low | Log shows `write failed`; IC004 backup covers the worst case |
 | Spikes from tube arcing upset the board | Open, low | Short twisted wires; 100–330 Ω in series with SDA/SCL if needed |
 | Works but helps too little (5 broad bands, small speakers, clipping limits) | Open | Listening; tune bands and `MAX_BAND` |
 | Rear phono outputs uncorrected | Expected | Only the speakers and the headphone socket are corrected |
@@ -117,10 +132,13 @@ All from the parts box apart from thin wire and tape; the walkthrough has
 the full list.
 
 - **Arduino Nano V3 clone** (ATmega328P, 5 V) for the TV. Its USB socket
-  replaces a separate USB-serial adapter. If the TV's bus turns out to be
-  3.3 V, use a 3.3 V/8 MHz Pro Mini instead; the sketch is unchanged.
+  replaces a separate USB-serial adapter.
+- **4-channel BSS138 bidirectional level converter**, because this TV's bus
+  is 3.3 V: HV side to the Nano's 5 V, LV side to the TV's 3.3 V (IC004's
+  supply pin), channels for SDA, SCL and the remote line.
 - For the bench test: a second Nano, the Mega 2560 and the DS3231 module.
-- CH341A programmer and SOIC-8 clip, to back up the TV's settings memory.
+- SOIC-8 clip, to tap IC004's pins. The black CH341A puts 5 V on the data
+  lines, so it is **not** used on this TV's 3.3 V memory chip in circuit.
 - A push-button for on/off (D4), a jumper for listen-only (D5), and a 10 kΩ
   resistor for the remote line (D2).
 - Recommended: a cheap 8-channel USB logic analyser and PulseView.
@@ -142,18 +160,21 @@ The [walkthrough](docs/WALKTHROUGH.md) has each step in full.
 2. **Bench test**: Nano A runs this sketch, Nano B pretends to be the sound
    chip, the Mega pretends to be the TV. Covers bus clashes, a busy bus,
    clock stretching, standby, the remote hold and the button.
-3. **Back up IC004** (the TV's settings memory) with the CH341A, after
-   measuring its pins: the black CH341A drives 5 V onto the bus.
-4. **Find and measure the bus**: continuity from IC004 to the MSP3411G's
-   SDA/SCL pins; 5 V or 3.3 V; does it stay up in standby.
+3. **Measure the bus at IC004** (done: 3.3 V, powered in standby), then
+   **back up IC004** (the TV's settings memory) by reading it with the Nano
+   through the level converter. Not with the black CH341A: it drives 5 V
+   onto the bus.
+4. **Check the sound chip shares the bus**: continuity from IC004 to the
+   MSP3411G's SDA/SCL pins (IC201 pins 10 and 9).
 5. **Listen-only run**, with the TV's error log read before and after
    (standby, then i+ 5 Vol− TV on the remote; 80 clears it) (D5 jumper fitted, USB power from a laptop on
    battery): the board reads and prints, writes nothing.
 6. **Learn the remote code** on the SIRCS line (CN405 pin 7, through 10 kΩ to
    D2).
 7. **Live run**: remove the jumper, listen, watch the log for an evening.
-8. **Fit it**: USB off, TV 5 V to the Nano's 5V pin, insulate and mount on
-   the low-voltage side.
+8. **Fit it**: USB off, the TV's standby 5 V to the Nano's 5V pin (the bus
+   stays up in standby, so the Nano must too), insulate and mount on the
+   low-voltage side.
 
 ## How it works
 
