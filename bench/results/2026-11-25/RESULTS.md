@@ -28,3 +28,5 @@ Notes:
   logs are not kept here.
 - B9: the source keeps IR_TOGGLE_CODE 0x000 / 0 bits; set the real remote's
   code in stage C6.
+
+bench-photo.webp: the bench as wired for this run (after the Nano swap).
