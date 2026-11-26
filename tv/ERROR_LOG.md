@@ -18,3 +18,7 @@ in the service position (label "IC004" to the left of the chip):
 
 The bus runs at about 3.3–3.7 V, not 5 V. So: no 5 V CH341A clipped on in
 circuit, and the 5 V Nano needs a level shifter (or a 3.3 V board).
+
+Same four bottom-edge legs with the TV in standby (2026-11-26): all about
+3.2 V. The bus rests at ~3.3 V and stays powered in standby, so the Nano must
+be powered in standby too (C3), and it needs the level converter.
