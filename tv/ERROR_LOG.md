@@ -6,3 +6,15 @@ up after the Nano is connected, stop and disconnect it.
 | When | E02 OCP | E03 OVP | E04 VSYNC | E05 IKR | E06 IIC | E07 NVM | E08 JUNGLE | E09 TUNER | E10 SOUNDP | E11 8V | Hours |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-25, before any work | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 2 | 10368 h 5 min |
+
+# IC004 (M24C08) leg voltages, TV on, 2026-11-26
+
+Measured to tuner/SCART ground with a Fluke 101, as seen from the underside
+in the service position (label "IC004" to the left of the chip):
+
+- Top edge, left to right: 0, 0, 0, 0 V (address pins and GND)
+- Bottom edge, left to right: 3.7, 3.7, 3.1, 3.1 V (VCC/WP steady; SDA/SCL
+  read lower because the meter averages the bus traffic)
+
+The bus runs at about 3.3–3.7 V, not 5 V. So: no 5 V CH341A clipped on in
+circuit, and the 5 V Nano needs a level shifter (or a 3.3 V board).
