@@ -50,7 +50,7 @@ your bench.
 | Part | Use |
 |---|---|
 | Nano A (after the bench test) | The EQ board |
-| CH341A programmer + SOIC-8 clip | Back up the TV's settings memory first |
+| SOIC-8 clip (from the CH341A kit; not the CH341A itself) + BSS138 4-channel level converter | Back up the TV's settings memory first (C1), then connect the Nano to the TV's 3.3 V bus |
 | Multimeter | Bus voltage, power rails, continuity |
 | 10 kΩ resistor, two 100–330 Ω resistors | Remote line; optional series resistors on the bus |
 | 100 nF capacitor | Across the Nano's 5V and GND at the board |
@@ -345,33 +345,189 @@ and E10 above.
 
 ### C1. Back up the settings memory (IC004)
 
-IC004 on the A board is the TV's settings EEPROM. It holds the factory
-picture-geometry adjustments, which are tedious to redo. Save a copy before
-anything else.
+IC004 is the TV's settings memory. It holds the factory picture-geometry
+adjustments, which are tedious to redo. Save a copy before the Nano ever
+does anything else on the TV.
 
-1. **Measure first.** With the TV on, measure IC004's pin 8 (supply) and
-   pins 5 and 6 (SDA, SCL) to ground. The black CH341A puts 5 V on the data
-   lines, so this decides how you read the chip:
-   - **About 5 V:** use the clip as below.
-   - **About 3.3 V:** don't clip a 5 V CH341A onto it. Read the chip out of
-     circuit with the CH341A's 3.3 V modification, or use a 3.3 V
-     programmer. Then follow the 3.3 V note in section 1 for the Nano too.
+**What we already know (measured 2026-11-26):** IC004 is an M24C08 (1 KB)
+on the underside of the A board. Its bus is about 3.3 V, and it stays
+powered in standby. Its write-protect pin (7) sits high, which means the
+chip refuses writes. So:
 
-   Note the readings; C2 uses them.
-2. Unplug the set and discharge the tube.
-3. Find IC004 and note its exact marking (a 24Cxx-type I2C memory).
-4. **Surface-mount (SOIC-8):** clip on the SOIC-8 clip (pin 1 to the red
-   wire) with the CH341A unplugged from the PC, then plug it in.
-   **Through-hole (DIP-8):** the clip won't fit. Either remove the chip with
-   the desoldering station and read it in the CH341A's socket, or fit an
-   8-pin socket while you're at it.
-5. Read it **twice** and check the two files are identical. If reads
-   differ, the clip is powering other chips on the board: read it out of
-   circuit instead.
-6. Keep the file somewhere safe, and a second copy somewhere else.
+- **Not the black CH341A.** It puts 5 V on the data lines, and clipped onto
+  a live board it would also try to power everything else on the bus.
+- **Not the Nano wired straight on.** The Nano is a 5 V board.
+- **Yes: the Nano through a BSS138 level converter**, running
+  `tools/ic004_read`, which can only read. The converter is a tiny board that
+  lets a 5 V side and a 3.3 V side talk on the same wires without either
+  seeing the other's voltage.
 
-Most CH341A boards (the black ones) put 5 V on the data lines. That's fine
-for a TV's 5 V memory chip, which is why step 1 measures first.
+**The one power rule for every step below:** *the Nano gets its USB power
+before the TV is plugged in, and the TV is unplugged at the wall before the
+Nano's USB comes out.* An unpowered Nano on the converter pulls the TV's
+bus low through the converter (that is what error E06 and "6 flashes"
+mean). The bus is live in standby, so "TV off" means the mains plug out,
+not standby.
+
+#### C1a. Solder the level converter
+
+The DAOKAI boards come with two loose 6-pin header strips.
+
+1. Push the strips, long pins down, into the breadboard, six holes apart,
+   and drop one converter board onto them. The breadboard holds them
+   straight while you solder.
+2. Solder each pin: iron on the pad and pin together for 2–3 seconds, feed
+   in a little solder, take the solder away, then the iron. A good joint is
+   a small shiny cone. Do all 12.
+3. Look at every joint with a magnifier. No solder blobs joining
+   neighbouring pins.
+4. Meter check, board out of the breadboard:
+   - **Resistance (Ω):** each low-voltage channel pin (LV1–LV4) to the LV
+     pin reads about **10 kΩ**; each HV1–HV4 to the HV pin reads about
+     **10 kΩ**. These are the board's built-in pull-up resistors.
+   - **Continuity (beep):** the GND pin on one side beeps to the GND pin on
+     the other side. No beep between any two neighbouring pins otherwise.
+5. Write down the pin names as printed on *your* board, left to right on each
+   side. Different batches order them differently, and the wiring tables
+   below use the names, not the positions.
+
+#### C1b. Rehearse on the bench
+
+This proves the converter and the read sketch work before the TV is
+involved. The DS3231 module's 24C32 memory chip stands in for IC004, run
+at 3.3 V like the TV.
+
+1. Flash **Nano A** with the bench build of the read sketch (Claude does this
+   from the terminal):
+
+   ```bash
+   ~/.local/bin/arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328old --build-property "compiler.cpp.extra_flags=-DBENCH_24C32=1" --upload -p /dev/ttyUSB0 tools/ic004_read
+   ```
+
+2. Wire it, all USB cables unplugged. Only the Mega's 3.3 V and GND pins
+   are used; leave its SDA/SCL pins empty.
+
+   | From | To |
+   |---|---|
+   | Mega **3.3V** | converter **LV**, and DS3231 module **VCC** |
+   | Mega GND | converter LV-side **GND**, and DS3231 **GND** |
+   | DS3231 **SDA** | converter **LV1** |
+   | DS3231 **SCL** | converter **LV2** |
+   | Nano A **5V** | converter **HV** |
+   | Nano A **GND** | converter HV-side **GND** |
+   | Nano A **A4** | converter **HV1** |
+   | Nano A **A5** | converter **HV2** |
+
+3. Plug in the Mega's USB, then Nano A's.
+4. Meter, DC volts, black probe on GND: LV1 and LV2 read about **3.3 V**,
+   HV1 and HV2 about **5 V**. That is the converter doing its job.
+5. Claude starts the log and sends `p`, then `r`, then `r` again:
+
+   ```bash
+   python3 tools/serlog.py /dev/ttyUSB0 logs/ic004_bench.log
+   ```
+
+   Pass: `0x57 answered`, two reads, the same `crc32` both times.
+   `tools/ic004_dump.py logs/ic004_bench.log logs/bench24c32` says
+   `all 2 reads identical`.
+
+#### C1c. Check the logic analyser before it goes near the TV
+
+The analyser isn't needed for the backup, but check it now so it's ready for
+C2 and C6. Some cheap analysers pull their inputs up to 5 V, which the TV's
+3.3 V bus must never see.
+
+1. Install the software once:
+
+   ```bash
+   sudo apt install sigrok-cli pulseview sigrok-firmware-fx2lafw
+   ```
+
+2. Plug the analyser into the laptop, nothing on its input pins.
+   `sigrok-cli --scan` should list an `fx2lafw` device.
+3. Meter on DC volts, black probe on the analyser's **GND** pin, red probe
+   on **CH1**, then CH2 … CH8. Write each reading down.
+4. Do it again while it is capturing (this captures for about 30 s and
+   throws the data away):
+
+   ```bash
+   sigrok-cli -d fx2lafw --config samplerate=1m --samples 30m -o /dev/null
+   ```
+
+5. **Pass: every reading is 3.6 V or less** (0 V or about 3.3 V are both
+   fine). **Anything above 3.6 V: don't use it on the TV.**
+6. Same power rule as the Nano: the analyser is plugged into the laptop
+   before it touches the TV, and stays plugged in until the TV is unplugged.
+
+#### C1d. Read IC004 (twice)
+
+1. Flash Nano A with the **TV build** (no bench flag). Do this before the
+   Nano goes near the TV; the EQ sketch it had before must not run there.
+
+   ```bash
+   ~/.local/bin/arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328old --upload -p /dev/ttyUSB0 tools/ic004_read
+   ```
+
+   Its startup line must say `target: TV IC004 M24C08 at 0x50-0x53`.
+2. TV unplugged at the wall, tube discharged, A board in the service
+   position.
+3. **Clip on.** On the underside, with the "IC004" label to the left of the
+   chip, pin 1 is the top-left leg (the top edge is pins 1–4, left to
+   right). Put the clip's red wire on pin 1. Squeeze, place, release; it
+   should sit square on all eight legs.
+4. **Check the clip, TV still unplugged.** Continuity (beep) from the clip
+   adapter's **pin 4** to the TV's signal ground (a SCART socket shell):
+   beeps. From **pin 8** to ground: no beep. If it's the other way round,
+   the clip is turned 180°.
+5. Wire it, still unplugged:
+
+   | From | To |
+   |---|---|
+   | clip **pin 8** (VCC, 3.3 V) | converter **LV** |
+   | clip **pin 4** (GND) | converter LV-side **GND** |
+   | clip **pin 5** (SDA) | converter **LV1** |
+   | clip **pin 6** (SCL) | converter **LV2** |
+   | clip pins 1, 2, 3, **7** | nothing. Pin 7 high keeps the chip write-protected |
+   | Nano A **5V** | converter **HV** |
+   | Nano A **GND** | converter HV-side **GND** |
+   | Nano A **A4** | converter **HV1** |
+   | Nano A **A5** | converter **HV2** |
+
+   Keep the wires short and lay the converter on something insulating
+   (a piece of card), not on the board.
+6. **Nano first:** plug Nano A into the laptop (on battery). Claude starts
+   the log:
+
+   ```bash
+   python3 tools/serlog.py /dev/ttyUSB0 logs/ic004.log
+   ```
+
+7. **Then the TV:** plug it in at the wall and leave it in **standby**. In
+   standby the TV's processor rarely uses the bus and doesn't update its
+   hours counter, so two reads should match exactly. From here on, hands
+   off the chassis: everything happens on the laptop.
+8. Claude sends `p`. Expect `0x50` to `0x53 answered`. If not, unplug the TV
+   at the wall, then check the clip and wiring.
+9. Claude sends `r`, waits for `end read`, then sends `r` again. Each read
+   takes a few seconds.
+10. **TV out at the wall first, then the Nano's USB**, then the clip.
+11. Claude turns the log into files and checks them:
+
+    ```bash
+    mkdir -p tv/ic004 && tools/ic004_dump.py logs/ic004.log tv/ic004/2026-11-29
+    ```
+
+    Pass: `all 2 reads identical`, and it doesn't say `blank`. If the reads
+    differ, do another pair; if they keep differing, stop and look at the
+    log before trying anything else.
+12. Keep the `.bin` files in the repo (`tv/ic004/`) and put a second copy
+    somewhere else (Dropbox).
+13. Plug the TV in, standby, read the **error log** (start of this
+    section). It must match the 2026-11-25 baseline (E02 = 4, E09 = 1,
+    E11 = 2, all others 0). Write it in `tv/ERROR_LOG.md`.
+
+The backup is only a copy. Putting it back would mean *writing* to the chip,
+which is a separate, careful job; don't attempt it without planning it first.
 
 ### C2. Find the bus and measure it
 
@@ -584,7 +740,7 @@ After each change, flash the Nano by USB with the TV's 5 V wire
 | TV: no `MSP answered` | Wrong tap point, bus not shared with the sound chip, or another address | Recheck continuity to the MSP3411G (C2); tap at the chip instead; a logic analyser shows the address |
 | TV won't start, shows E10, or the standby LED flashes 6 times | The Nano loads the bus, or the TV dislikes a second device | Disconnect at once. Read the error log (start of section 6). Check the Nano is powered whenever the bus is |
 | E06, E07, E09 or E10 count went up | The bus was disturbed at power-on | Disconnect. Record the counts before clearing them with **80**, and report back with the Nano log |
-| Picture settings lost | Settings memory disturbed | Restore IC004 from the C1 backup with the CH341A |
+| Picture settings lost | Settings memory disturbed | Stop. Don't write anything yet: the C1 backup (`tv/ic004/`) is safe, and restoring it needs planning first (not with the 5 V CH341A in circuit) |
 | A rewrite every 2 s | Sony's software keeps resetting the tone settings | Send the log; the sketch may need to keep out of the TV's way differently |
 | `write failed` now and then | The TV's processor talked at the same moment | Normal if occasional; it retries next cycle |
 | No remote codes printed | Wrong line, missing 10 kΩ, or a non-Sony protocol | Check CN405 pin 7 dips when keys are pressed |

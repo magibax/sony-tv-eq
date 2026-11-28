@@ -19,6 +19,8 @@ the TV is opened.
 | `tools/msp_bands.py` | Turns the audiogram into the five band gains (standard library only) |
 | `tools/serlog.py` | Logs a board's serial output with timestamps and passes commands to it (standard library only) |
 | `tools/run_b6.sh` | Runs the 10-minute bench clash test (B6) unattended |
+| `tools/ic004_read/ic004_read.ino` | Read-only backup of the TV's settings memory (IC004) through the level converter |
+| `tools/ic004_dump.py` | Turns the backup log into `.bin` files and checks the two reads match (standard library only) |
 | `bench/results/2026-11-25/` | Bench test logs, results and a photo of the wiring |
 | `tv/ERROR_LOG.md` | The TV's error-log readings and bus voltage measurements |
 
@@ -31,7 +33,7 @@ the TV is opened.
 | 2026-11-25 | TV error log before any work | E06/E07/E10 = 0, E09 = 1 (`tv/ERROR_LOG.md`) |
 | 2026-11-26 | Opened the TV, found the chips | Sound chip: MSP 3411G, IC201, 64-pin DIP. Settings memory: IC004, M24C08 (SOIC-8), on the **underside** of the A board below the audio amplifier, reachable through a window in the chassis frame in the service position |
 | 2026-11-26 | C1: measured IC004 | **The bus is 3.3 V, not 5 V**, and stays powered in standby (TV on: 3.7 V supply, 3.1 V average on the busy data lines; standby: 3.2 V on all four). Error log unchanged afterwards |
-| Next | Level converter + IC004 backup | A BSS138 level converter goes between the 5 V Nano and the TV's bus; the Nano then reads IC004 over the live bus as the backup |
+| 2026-11-29 (planned) | C1: IC004 backup | Parts arrive. Solder a BSS138 converter, rehearse on the bench, meter-check the logic analyser's inputs, then read IC004 twice through the Nano and converter with `tools/ic004_read` (read-only). Walkthrough C1a–C1d |
 
 ## Test status: read this first
 
@@ -161,9 +163,11 @@ The [walkthrough](docs/WALKTHROUGH.md) has each step in full.
    chip, the Mega pretends to be the TV. Covers bus clashes, a busy bus,
    clock stretching, standby, the remote hold and the button.
 3. **Measure the bus at IC004** (done: 3.3 V, powered in standby), then
-   **back up IC004** (the TV's settings memory) by reading it with the Nano
-   through the level converter. Not with the black CH341A: it drives 5 V
-   onto the bus.
+   **back up IC004** (the TV's settings memory): solder the level converter,
+   rehearse on the bench, then read IC004 twice with the Nano running
+   `tools/ic004_read` through the converter, TV in standby. Not with the
+   black CH341A: it drives 5 V onto the bus. Power rule: Nano's USB in
+   before the TV's plug; TV's plug out before the Nano's USB.
 4. **Check the sound chip shares the bus**: continuity from IC004 to the
    MSP3411G's SDA/SCL pins (IC201 pins 10 and 9).
 5. **Listen-only run**, with the TV's error log read before and after
